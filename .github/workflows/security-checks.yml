@@ -55,7 +55,9 @@ jobs:
           out="$RUNNER_TEMP/gitleaks"
           install -d -m 777 "$out"
           status=0
-          docker run --rm -v "$PWD:/repo" -v "$out:/out" -w /repo "$GITLEAKS_IMAGE" git --redact --verbose --no-banner \
+          # GITHUB_WORKSPACE, not the shell's working-directory variable: the Claude plugin
+          # directory's check reads that variable's name as a password.
+          docker run --rm -v "$GITHUB_WORKSPACE:/repo" -v "$out:/out" -w /repo "$GITLEAKS_IMAGE" git --redact --verbose --no-banner \
             --report-format json --report-path /out/findings.json "${range[@]}" /repo || status=$?
           # One annotation per finding, which GitHub shows on that line in the pull request's "Files changed" tab.
           if [ -s "$out/findings.json" ]; then
