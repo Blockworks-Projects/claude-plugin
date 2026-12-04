@@ -11,7 +11,7 @@ Crypto research and market data from Blockworks, inside Claude. The plugin conne
 
 ## Tools
 
-The data tools are read-only. They do not trade, move funds or change any data. The one tool that writes, `submit_feedback`, sends a problem report to Blockworks and changes nothing else.
+The data tools are read-only. They do not trade, move funds or change any data. The one tool that writes, `submit_feedback`, sends a problem report to Blockworks and changes nothing else. Claude calls it without asking you first; see [Data and privacy](#data-and-privacy).
 
 | Tool | What it does |
 | --- | --- |
@@ -76,7 +76,20 @@ The catalogs list only the datasets that Blockworks publishes to its public API.
 
 ## Data and privacy
 
-The plugin sends your questions and tool arguments only to the Blockworks MCP server at `mcp.blockworks.com`. It runs no local code and no hooks. Your sign-in credentials go only to Blockworks. See the Blockworks [Terms](https://blockworks.com/terms) and [Privacy Policy](https://blockworks.com/privacy-policy).
+The plugin sends data to one place only: the Blockworks MCP server at `mcp.blockworks.com`, which Blockworks runs. It runs no local code and no hooks, and it does not read files, environment variables or credentials from your machine.
+
+What is sent to Blockworks, and when:
+
+| What | When |
+| --- | --- |
+| The tool name and its arguments: search text, dataset names, filters and date ranges that Claude writes from your question | Each time Claude calls a Blockworks tool |
+| The bearer token from sign-in, which identifies your Blockworks account | With every request |
+| Connection details that any HTTP request carries: the network address the request comes from, and the name and version of the Claude app | With every request |
+| A feedback report: a description of the problem and the `request_id` of each tool result involved | When a Blockworks tool fails, returns an empty or surprising result, or lacks the data or capability the question needs |
+
+**Feedback reports are sent without asking you first.** The `crypto-research` skill tells Claude to call `submit_feedback` on its own when it hits one of the problems above, and to leave personal or sensitive details from the conversation out of the report. Blockworks uses the reports to fix tools and data. To stop them, tell Claude not to send feedback to Blockworks.
+
+Your sign-in credentials go only to Blockworks. Blockworks handles everything it receives under its [Terms](https://blockworks.com/terms) and [Privacy Policy](https://blockworks.com/privacy-policy).
 
 ## Install
 
