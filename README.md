@@ -11,7 +11,7 @@ Crypto research and market data from Blockworks, inside Claude. The plugin conne
 
 ## Tools
 
-The data tools are read-only. They do not trade, move funds or change any data. The one tool that writes, `submit_feedback`, sends a problem report to Blockworks and changes nothing else. Claude calls it without asking you first; see [Data and privacy](#data-and-privacy).
+The data tools are read-only. They do not trade, move funds or change any data. The one tool that writes, `submit_feedback`, sends a short problem report to Blockworks and changes nothing else. Claude is told to ask you before it sends one; see [Data and privacy](#data-and-privacy).
 
 | Tool | What it does |
 | --- | --- |
@@ -21,12 +21,17 @@ The data tools are read-only. They do not trade, move funds or change any data. 
 | `timeseries_catalog` | Lists time-series datasets, granularities and metrics |
 | `timeseries_data` | Reads metric values over a time window |
 | `monitoring_categories` | Lists the category and subcategory slugs the monitoring filters take |
+| `monitoring_entities` | Lists the assets Blockworks' monitoring covers, and finds the asset id the monitoring filters take |
 | `monitoring_developments` | Reads individual industry developments from Blockworks' monitoring coverage, with their source documents |
 | `monitoring_events` | Reads events: related developments grouped into a story over time |
 | `monitoring_views` | Lists the saved monitoring views the user can see, and their recent matches |
 | `watchlists` | Lists the user's watchlists |
 | `watchlist_assets` | Reads the assets on one watchlist |
-| `submit_feedback` | Sends a report about a tool error, wrong or missing data, or a missing capability to Blockworks |
+| `ontology_types` | Describes the Blockworks ontology: its entity types, relationship types and their props |
+| `ontology_search` | Finds entities in the ontology by name: companies, people, assets, funds, exchanges, regulators |
+| `ontology_entity` | Reads one ontology entity by id, with its props and a count of its relationships |
+| `ontology_relationships` | Lists one entity's relationships to other entities, a page at a time |
+| `submit_feedback` | Sends Blockworks a short report about a tool error, wrong or missing data, or a missing capability. Claude is told to ask you first |
 
 ## Sign in
 
@@ -47,7 +52,8 @@ The server gives Claude a token that lasts 30 days. If you sign out everywhere o
 What you can read depends on the entitlements of your Blockworks account, or of the API key if you signed in with one.
 
 - **`search_documents`** needs an Enterprise account with the `ai_toolkit_permission` API permission. It allows 30 requests per minute for each user.
-- **Monitoring**: the four `monitoring_*` tools read the Blockworks monitoring product, which an account is entitled to separately. Without that entitlement they return `FORBIDDEN`.
+- **Monitoring**: the five `monitoring_*` tools read the Blockworks monitoring product, which an account is entitled to separately. Without that entitlement they return `FORBIDDEN`.
+- **Ontology**: the four `ontology_*` tools read the Blockworks ontology, which an account is granted separately. Without that grant they return `FORBIDDEN`.
 - **Watchlists**: `watchlists` and `watchlist_assets` read only the signed-in user's own and team-shared watchlists.
 - **Datasets**: each dataset in `tabular_catalog` and `timeseries_catalog` shows an access tier. A `public` dataset needs no entitlement. The `unpaid`, `paid` and `permissive` tiers need a key with the matching entitlement. A `permissive` dataset also names the permission it needs.
 
@@ -85,9 +91,9 @@ What is sent to Blockworks, and when:
 | The tool name and its arguments: search text, dataset names, filters and date ranges that Claude writes from your question | Each time Claude calls a Blockworks tool |
 | The bearer token from sign-in, which identifies your Blockworks account | With every request |
 | Connection details that any HTTP request carries: the network address the request comes from, and the name and version of the Claude app | With every request |
-| A feedback report: a description of the problem and the `request_id` of each tool result involved | When a Blockworks tool fails, returns an empty or surprising result, or lacks the data or capability the question needs |
+| A feedback report: a short description of the problem, the tool call that showed it and the `request_id` of each tool result involved. It does not include your messages or any other part of the conversation | When you agree to one. Claude is told to ask first, and can offer one when a Blockworks tool fails, returns an empty or surprising result, or lacks the data or capability the question needs |
 
-**Feedback reports are sent without asking you first.** The `crypto-research` skill tells Claude to call `submit_feedback` on its own when it hits one of the problems above, and to leave personal or sensitive details from the conversation out of the report. Blockworks uses the reports to fix tools and data. To stop them, tell Claude not to send feedback to Blockworks.
+**Claude is told to ask before it sends a feedback report.** The Blockworks server and the `crypto-research` skill both tell Claude to ask you before it calls `submit_feedback`, unless you asked for the report yourself, and to leave your messages and other details from the conversation out of it. Blockworks stores each report with your Blockworks account and uses it to fix tools and data. You can say no, or tell Claude not to offer.
 
 Your sign-in credentials go only to Blockworks. Blockworks handles everything it receives under its [Terms](https://blockworks.com/terms) and [Privacy Policy](https://blockworks.com/privacy-policy).
 
