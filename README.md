@@ -99,7 +99,7 @@ Your sign-in credentials go only to Blockworks. Blockworks handles everything it
 
 ## Install
 
-After the listing goes live, add the plugin from the Claude plugin directory.
+Add the plugin from the Claude plugin directory. The [setup guide](https://docs.blockworks.com/mcp/plugins/claude) covers Claude, Claude Desktop and Claude Code.
 
 To test a local copy in Claude Code, clone this repository and start Claude Code with the plugin folder:
 

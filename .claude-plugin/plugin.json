@@ -7,8 +7,8 @@
     "name": "Blockworks",
     "url": "https://blockworks.com"
   },
-  "homepage": "https://docs.blockworks.com/mcp/overview",
-  "documentationUrl": "https://docs.blockworks.com/mcp/overview",
+  "homepage": "https://blockworks.com",
+  "documentationUrl": "https://docs.blockworks.com/mcp/plugins/claude",
   "supportUrl": "https://blockworks.com/contact",
   "privacyPolicyUrl": "https://blockworks.com/privacy-policy",
   "repository": "https://github.com/Blockworks-Projects/claude-plugin",
